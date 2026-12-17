@@ -6,6 +6,7 @@ import { readXlsx, writeXlsx } from './xlsx.js';
 import * as D from './desglose.js';
 import * as S from './store.js';
 import { generarPpt, prepararFoto, nombreArchivo, analizarPlantilla } from './ppt.js';
+import { iniciarIntro } from './intro.js';
 
 const st = {
   data: null,
@@ -148,6 +149,7 @@ async function init() {
     });
   }, { passive: true });
   render();
+  iniciarIntro(animarEntrada);
   if (auth.hasValidToken()) {
     try { await despuesDeEntrar(); } catch (e) { fallo(e); }
   } else if (st.dataFileId && CONFIG.API_KEY) {

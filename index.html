@@ -10,12 +10,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=2">
   <script src="js/vendor/jszip.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=2"></script>
 </head>
 <body>
+  <script>
+    // Presentación: solo al cargar en el Inicio y si no se pidió reducir animaciones.
+    if (/^#?\/?$/.test(location.hash) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.body.classList.add("intro", "intro-espera");
+      // Seguro: si la aplicación no carga, la página se muestra de todos modos.
+      window.introSeguro = setTimeout(function () { document.body.classList.remove("intro", "intro-espera"); }, 6000);
+    }
+  </script>
+  <div id="intro" aria-hidden="true">
+    <svg class="ojo" viewBox="0 0 64 64">
+      <clipPath id="intro-recorte"><path d="M4 32C16 41 48 41 60 32C48 41 16 41 4 32Z"/></clipPath>
+      <path class="ojo-borde" d="M4 32C16 41 48 41 60 32C48 41 16 41 4 32Z"/>
+      <g clip-path="url(#intro-recorte)"><g class="ojo-iris"><circle class="ojo-anillo" cx="32" cy="32" r="10"/><circle class="ojo-pupila" cx="32" cy="32" r="4"/></g></g>
+      <path class="ojo-marca" d="M32 5v6M32 53v6M6 32H1M63 32h-5"/>
+    </svg>
+  </div>
   <div class="fondo" aria-hidden="true"><div class="rejilla"></div><div class="halo"></div><div class="escaneo"></div></div>
 
   <header class="topbar">

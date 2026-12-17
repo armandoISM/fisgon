@@ -18,6 +18,7 @@ index.html            barra superior, menú lateral (#menu), fondo animado, <mai
 css/styles.css        tema oscuro: cian #22d3ee + toques rosa Liverpool #fb29a4 dentro del módulo
 js/config.js          CLIENT_ID, API_KEY, DATA_FILE_ID, ADMIN_EMAIL, nombres de carpetas, umbrales 30 % / 75 %
 js/app.js             interfaz: rutas, Inicio, menú, panel, campaña, nueva campaña, configuración, registro
+js/intro.js           presentación: el ojo se abre y se desliza al Inicio (solo al cargar en `#/`)
 js/auth.js            inicio de sesión con Google Identity Services (token en el navegador, dura 1 h)
 js/drive.js           Google Drive API v3 por fetch (listar, crear carpetas, subir/actualizar JSON, permisos, mover)
 js/desglose.js        lee el "desglose Excel" de SIGNAM V2 y el Catálogo Admira; nombres de carpetas
