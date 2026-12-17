@@ -1,6 +1,6 @@
-# Testigos Liverpool
+# FISGÓN
 
-Herramienta web para organizar los testigos fotográficos de las campañas de proveedor en Liverpool (In-Store Media).
+Plataforma de In-Store Media para vigilar testigos de campañas. Primer módulo: **Testigos Liverpool**, herramienta web para organizar los testigos fotográficos de las campañas de proveedor en Liverpool (In-Store Media).
 
 - **Alta de campaña** desde el *desglose Excel* de SIGNAM V2. Crea en Google Drive las carpetas
   `Mes → Campaña → Tienda → Soporte (· pantalla)` para que los operadores solo suban fotos.
@@ -19,7 +19,7 @@ Es un sitio estático (GitHub Pages). Los datos viven en el Google Drive del adm
 index.html
 css/styles.css
 js/config.js      ← CLIENT_ID, API_KEY y DATA_FILE_ID
-js/app.js         interfaz
+js/app.js         interfaz (inicio, menú, módulo Testigos Liverpool)
 js/drive.js       Google Drive API v3
 js/auth.js        inicio de sesión (Google Identity Services)
 js/desglose.js    lectura del desglose de SIGNAM y del Catálogo Admira
@@ -28,3 +28,5 @@ js/ppt.js         generador de la presentación
 js/xlsx.js        lector/escritor de Excel
 js/vendor/        JSZip 3.10.1 (MIT)
 ```
+
+Página: https://armandoism.github.io/fisgon/

@@ -126,7 +126,7 @@ async function despuesDeEntrar() {
     st.data.settings = st.data.settings || {};
   } else {
     st.data = null;
-    location.hash = '#/config';
+    location.hash = L + '/config';
   }
   st.error = null;
 }
@@ -136,6 +136,17 @@ async function init() {
   document.addEventListener('click', onClick);
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { abrirMenu(false); cerrarModal(); } });
+  // La pupila del logo sigue al cursor.
+  document.addEventListener('mousemove', (e) => {
+    document.querySelectorAll('.ojo .ojo-iris').forEach((g) => {
+      const r = g.ownerSVGElement.getBoundingClientRect();
+      if (!r.width) return;
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1, m = Math.min(5, d / 40);
+      g.setAttribute('transform', 'translate(' + (dx / d * m).toFixed(2) + ' ' + (dy / d * m * 0.6).toFixed(2) + ')');
+    });
+  }, { passive: true });
   render();
   if (auth.hasValidToken()) {
     try { await despuesDeEntrar(); } catch (e) { fallo(e); }
@@ -146,65 +157,200 @@ async function init() {
 }
 
 // ------------------------------------------------------------- render
+// Rutas: #/ (inicio) · #/liverpool · #/liverpool/c/ID · #/liverpool/nueva · #/liverpool/registro · #/liverpool/config
+const L = '#/liverpool';
+const MODULOS_PROXIMOS = [
+  { nombre: 'Copetes digitales', desc: 'Testigos de copetes digitales en Chedraui y La Comer.', icono: 'copete' },
+  { nombre: 'Mupi digital Chedraui', desc: 'Testigos de mupis digitales en Chedraui.', icono: 'mupi' },
+];
+
 function ruta() {
-  const h = location.hash.replace(/^#\/?/, '');
-  const [r, a] = h.split('/');
-  return { r: r || 'panel', a: a ? decodeURIComponent(a) : null };
+  const partes = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  // Compatibilidad con links viejos (#/c/ID, #/panel, #/nueva…)
+  if (partes.length && ['c', 'panel', 'nueva', 'registro', 'config'].includes(partes[0])) partes.unshift('liverpool');
+  if (!partes.length) return { mod: 'inicio', r: null, a: null };
+  return { mod: partes[0], r: partes[1] || 'panel', a: partes[2] || null };
+}
+
+const ICONOS = {
+  menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+  inicio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
+  panel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>',
+  nueva: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  registro: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  config: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.7 4.4V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+  liverpool: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l1.5-3h13L20 7M4 7h16v13H4zM9 11a3 3 0 0 0 6 0"/></svg>',
+  copete: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v5H3zM6 11v9M18 11v9M9 8.5h6"/></svg>',
+  mupi: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v14H7zM12 17v4M9 21h6M10 7h4"/></svg>',
+  candado: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  flecha: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+};
+
+export function logoOjo(clase = '') {
+  return '<svg class="ojo ' + clase + '" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path class="ojo-borde" d="M4 32C16 14 48 14 60 32C48 50 16 50 4 32Z"/>' +
+    '<g class="ojo-iris"><circle class="ojo-anillo" cx="32" cy="32" r="10"/><circle class="ojo-pupila" cx="32" cy="32" r="4"/></g>' +
+    '<path class="ojo-marca" d="M32 5v6M32 53v6M6 32H1M63 32h-5"/>' +
+    '<path class="ojo-parpado" d="M4 32C16 14 48 14 60 32"/></svg>';
 }
 
 function renderSesion() {
   const s = document.getElementById('session');
   if (st.admin) {
-    s.innerHTML = '<span>✓ ' + esc(st.email) + '</span><button class="btn mini claro" data-act="salir">Cerrar sesión</button>';
+    s.innerHTML = '<span class="sesion-chip"><i class="punto-vivo"></i>' + esc(st.email) + '</span><button class="btn mini fantasma" data-act="salir">Cerrar sesión</button>';
   } else if (st.email) {
-    s.innerHTML = '<span>' + esc(st.email) + ' (solo lectura)</span><button class="btn mini claro" data-act="salir">Cerrar sesión</button>';
+    s.innerHTML = '<span class="sesion-chip">' + esc(st.email) + ' · solo lectura</span><button class="btn mini fantasma" data-act="salir">Cerrar sesión</button>';
   } else {
-    s.innerHTML = '<button class="btn mini claro" data-act="entrar">Iniciar sesión</button>';
+    s.innerHTML = '<button class="btn mini neon" data-act="entrar">Iniciar sesión</button>';
   }
 }
 
-function renderNav() {
-  const { r } = ruta();
-  const items = [['panel', 'Panel'], ['registro', 'Registro']];
-  if (st.admin) items.splice(1, 0, ['nueva', 'Nueva campaña']);
-  if (st.admin) items.push(['config', 'Configuración']);
-  document.getElementById('nav').innerHTML = items.map(([k, t]) =>
-    '<a href="#/' + k + '" class="' + (r === k || (k === 'panel' && r === 'c') ? 'activo' : '') + '">' + t + '</a>').join('');
+function itemMenu(href, icono, texto, activo, extra = '') {
+  return '<a class="menu-item' + (activo ? ' activo' : '') + '" href="' + href + '" data-act="menu-ir">' + ICONOS[icono] + '<span>' + texto + '</span>' + extra + '</a>';
 }
 
+function renderMenu() {
+  const { mod, r } = ruta();
+  const liv = mod === 'liverpool';
+  let html = '<div class="menu-cab"><a href="#/" class="marca-menu" data-act="menu-ir">' + logoOjo() + '<span>FISGÓN</span></a>' +
+    '<button class="icon-btn" data-act="menu-cerrar" aria-label="Cerrar menú"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  html += '<nav class="menu-nav">' + itemMenu('#/', 'inicio', 'Inicio', mod === 'inicio');
+  html += '<div class="menu-sec liv"><div class="menu-sec-t">' + ICONOS.liverpool + 'Testigos Liverpool</div>' +
+    itemMenu(L, 'panel', 'Panel', liv && (r === 'panel' || r === 'c')) +
+    (st.admin ? itemMenu(L + '/nueva', 'nueva', 'Nueva campaña', liv && r === 'nueva') : '') +
+    itemMenu(L + '/registro', 'registro', 'Registro', liv && r === 'registro') +
+    (st.admin ? itemMenu(L + '/config', 'config', 'Configuración', liv && r === 'config') : '') + '</div>';
+  html += '<div class="menu-sec"><div class="menu-sec-t">Próximamente</div>' +
+    MODULOS_PROXIMOS.map((m) => '<span class="menu-item apagado">' + ICONOS[m.icono] + '<span>' + m.nombre + '</span><em>pronto</em></span>').join('') + '</div>';
+  html += '</nav><div class="menu-pie">FISGÓN · In-Store Media</div>';
+  document.getElementById('menu').innerHTML = html;
+  const migas = document.getElementById('migas');
+  const nombres = { panel: 'Panel', c: 'Campaña', nueva: 'Nueva campaña', registro: 'Registro', config: 'Configuración' };
+  migas.innerHTML = mod === 'liverpool'
+    ? '<a href="' + L + '"><i class="dot-rosa"></i>Testigos Liverpool</a><span>/</span><b>' + (nombres[r] || '') + '</b>'
+    : '<b>Inicio</b>';
+}
+
+function abrirMenu(abrir) {
+  document.body.classList.toggle('menu-abierto', abrir);
+  document.getElementById('menu').setAttribute('aria-hidden', abrir ? 'false' : 'true');
+}
+
+let rutaPrevia = null;
 function render() {
   renderSesion();
-  renderNav();
-  const { r, a } = ruta();
+  renderMenu();
+  const rt = ruta();
+  const clave = rt.mod + '/' + rt.r + '/' + rt.a;
+  const entrar = clave !== rutaPrevia;
+  rutaPrevia = clave;
+  document.body.classList.toggle('modulo-liverpool', rt.mod === 'liverpool');
   try {
-    if (r === 'config') return renderConfig();
-    if (!st.data) return renderSinDatos();
-    if (r === 'c' && a) return renderCampana(a);
-    if (r === 'nueva') return renderNueva();
-    if (r === 'registro') return renderRegistro();
-    return renderPanel();
+    if (rt.mod === 'inicio') renderInicio();
+    else if (rt.mod !== 'liverpool') $app.innerHTML = '<div class="card vacio">Esta sección no existe. <a href="#/">Volver al inicio</a></div>';
+    else if (rt.r === 'config') renderConfig();
+    else if (!st.data) renderSinDatos();
+    else if (rt.r === 'c' && rt.a) renderCampana(rt.a);
+    else if (rt.r === 'nueva') renderNueva();
+    else if (rt.r === 'registro') renderRegistro();
+    else renderPanel();
   } catch (e) {
     console.error(e);
     $app.innerHTML = '<div class="aviso err">Algo falló al mostrar esta pantalla: ' + esc(e.message) + '</div>';
   }
+  if (entrar) animarEntrada();
+}
+
+/** Animación al cambiar de pantalla: tarjetas que aparecen en cascada, barras que se llenan y números que cuentan. */
+function animarEntrada() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $app.classList.remove('entrada');
+  void $app.offsetWidth;
+  $app.classList.add('entrada');
+  let i = 0;
+  $app.querySelectorAll('.card, .modulo, .tienda').forEach((el) => { if (i < 24) el.style.setProperty('--i', i++); });
+  $app.querySelectorAll('.barra .llena').forEach((b) => {
+    const w = b.style.width; b.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = w; }));
+  });
+  $app.querySelectorAll('[data-num]').forEach((el) => {
+    const fin = Number(el.dataset.num) || 0;
+    const suf = el.dataset.suf || '';
+    const t0 = performance.now(), dur = 900;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))) + suf;
+      if (k < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  });
 }
 
 function renderSinDatos() {
-  if (st.cargando) { $app.innerHTML = '<div class="vacio">Cargando…</div>'; return; }
-  let html = '<div class="card"><h1>Testigos Liverpool</h1>';
+  if (st.cargando) { $app.innerHTML = cargador('Conectando con Drive…'); return; }
+  let html = '<div class="card bienvenida">' + logoOjo('ojo-grande') + '<h1>Testigos Liverpool</h1>';
   if (st.error) html += '<div class="aviso err">No pude leer los datos del panel: ' + esc(st.error.message) + '</div>';
   if (!st.dataFileId || !CONFIG.API_KEY) {
     html += '<p class="sub">Para ver el panel sin iniciar sesión hace falta terminar la configuración (DATA_FILE_ID y API_KEY en js/config.js).</p>';
   }
   html += '<p>Si eres ' + esc(CONFIG.ADMIN_EMAIL) + ', inicia sesión para administrar las campañas.</p>' +
-    '<button class="btn prim" data-act="entrar">Iniciar sesión con Google</button></div>';
+    '<button class="btn neon" data-act="entrar">Iniciar sesión con Google</button></div>';
   $app.innerHTML = html;
 }
 
+function cargador(texto) {
+  return '<div class="cargador">' + logoOjo('ojo-escaneo') + '<span>' + esc(texto) + '</span></div>';
+}
+
+// ---------------------------------------------------------------- inicio
+function renderInicio() {
+  const camps = st.data ? st.data.campanas : [];
+  const activas = camps.filter(S.campanaActiva);
+  const mes = mesActual();
+  const delMes = camps.filter((c) => c.mes === mes);
+  let pantallas = 0, completas = 0;
+  activas.forEach((c) => { const s = S.stats(c); pantallas += s.total; completas += s.cuenta.completa; });
+  const pct = pantallas ? completas / pantallas : 0;
+  const shots = activas.filter((c) => S.shotPendiente(c)).length;
+  const hora = new Date().getHours();
+  const saludo = hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches';
+
+  let html = '<section class="hero">' + logoOjo('ojo-hero') +
+    '<div><div class="hero-k">// panel de control</div><h1 class="hero-t">FISGÓN</h1>' +
+    '<p class="hero-s">' + saludo + '. Aquí vigilamos los testigos de cada campaña, pantalla por pantalla.</p></div></section>';
+  html += '<div class="modulos">';
+  html += '<a class="modulo liv" href="' + L + '"><div class="modulo-cab"><span class="modulo-ico">' + ICONOS.liverpool + '</span><span class="tag-vivo"><i class="punto-vivo"></i>Activo</span></div>' +
+    '<h2>Testigos Liverpool</h2><p>Campañas de proveedor: carpetas para operadores, aprobación de fotos, avance y presentación de evidencias.</p>';
+  if (st.data) {
+    html += '<div class="mini-stats">' +
+      '<div><b data-num="' + activas.length + '">' + activas.length + '</b><span>campañas activas</span></div>' +
+      '<div><b data-num="' + Math.round(pct * 100) + '" data-suf=" %">' + Math.round(pct * 100) + ' %</b><span>avance general</span></div>' +
+      '<div><b data-num="' + shots + '">' + shots + '</b><span>shots por enviar</span></div></div>' + barra(pct, true);
+  } else {
+    html += '<div class="mini-stats vacio-stats"><span>' + (st.cargando ? 'Cargando datos…' : 'Inicia sesión o termina la configuración para ver el avance.') + '</span></div>';
+  }
+  html += '<div class="modulo-ir">Abrir módulo ' + ICONOS.flecha + '</div></a>';
+  MODULOS_PROXIMOS.forEach((m) => {
+    html += '<div class="modulo apagado"><div class="modulo-cab"><span class="modulo-ico">' + ICONOS[m.icono] + '</span><span class="tag-pronto">Próximamente</span></div>' +
+      '<h2>' + esc(m.nombre) + '</h2><p>' + esc(m.desc) + '</p><div class="modulo-ir">' + ICONOS.candado + ' En construcción</div></div>';
+  });
+  html += '</div>';
+  if (st.data && delMes.length) {
+    html += '<div class="card"><div class="sec-k">// ' + esc(D.nombreMes(mes)) + '</div><table class="t"><thead><tr><th>Campaña</th><th>Vigencia</th><th>Avance</th><th></th></tr></thead><tbody>' +
+      delMes.map((c) => { const s = S.stats(c); const sp = S.shotPendiente(c); return '<tr class="fila-link" data-act="abrir" data-c="' + c.id + '"><td><b>' + esc(c.nombre) + '</b></td><td class="mono">' + D.fechaCorta(c.inicio) + ' → ' + D.fechaCorta(c.fin) + '</td><td style="min-width:160px">' + barraMini(s.pct) + '</td><td>' + (sp ? '<span class="chip st-shot">' + S.SHOTS[sp].label + '</span>' : '') + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
+  $app.innerHTML = html;
+}
+
+function barraMini(pct) {
+  return '<div class="barra-mini"><div class="barra"><div class="llena" style="width:' + Math.round(pct * 100) + '%"></div></div><span class="mono">' + Math.round(pct * 100) + '%</span></div>';
+}
+
 // ---------------------------------------------------------------- panel
-function barra(pct) {
+function barra(pct, sinMarcas = false) {
   return '<div class="barra"><div class="llena" style="width:' + Math.round(pct * 100) + '%"></div>' +
-    '<div class="marca" style="left:30%"><span>30%</span></div><div class="marca" style="left:75%"><span>75%</span></div></div>';
+    (sinMarcas ? '' : '<div class="marca" style="left:30%"><span>30%</span></div><div class="marca" style="left:75%"><span>75%</span></div>') + '</div>';
 }
 
 function chipEstado(e, n) {
@@ -224,19 +370,19 @@ function renderPanel() {
   }
   const camps = st.data.campanas.filter((c) => c.mes === st.mes)
     .sort((a, b) => (S.campanaActiva(b) - S.campanaActiva(a)) || a.inicio.localeCompare(b.inicio) || a.nombre.localeCompare(b.nombre));
-  let html = '<div class="row"><div><h1>Panel de testigos</h1><p class="sub">Campañas de proveedor · ' +
+  let html = '<div class="row"><div><div class="sec-k">// testigos liverpool</div><h1>Panel de testigos</h1><p class="sub">Campañas de proveedor · ' +
     (st.data.actualizado ? 'actualizado ' + fechaHora(st.data.actualizado) : '') + '</p></div><div class="spacer"></div>' +
     '<select data-act="mes">' + meses.map((m) => '<option value="' + m + '"' + (m === st.mes ? ' selected' : '') + '>' + esc(D.nombreMes(m)) + '</option>').join('') + '</select>' +
     (camps.length ? '<button class="btn" data-act="excel-mes">Exportar a Excel</button>' : '') +
     (st.admin && camps.length ? '<button class="btn" data-act="sync-todas">Sincronizar todas</button>' : '') +
-    (st.admin ? '<a class="btn rosa" href="#/nueva">+ Nueva campaña</a>' : '') + '</div>';
+    (st.admin ? '<a class="btn rosa" href="' + L + '/nueva">+ Nueva campaña</a>' : '') + '</div>';
 
   const pendientes = camps.map((c) => [c, S.shotPendiente(c)]).filter(([, k]) => k);
   if (pendientes.length) {
     html += '<div class="aviso rosa">' + pendientes.map(([c, k]) => 'Ya puedes enviar el <b>' + S.SHOTS[k].label + '</b> de ' + esc(c.nombre)).join(' · ') + '</div>';
   }
   if (!camps.length) {
-    html += '<div class="card vacio">No hay campañas en ' + esc(D.nombreMes(st.mes)) + '.' + (st.admin ? ' <a href="#/nueva">Da de alta una con su desglose de SIGNAM.</a>' : '') + '</div>';
+    html += '<div class="card vacio">No hay campañas en ' + esc(D.nombreMes(st.mes)) + '.' + (st.admin ? ' <a href="' + L + '/nueva">Da de alta una con su desglose de SIGNAM.</a>' : '') + '</div>';
   } else {
     html += '<div class="grid">' + camps.map((c) => {
       const s = S.stats(c);
@@ -245,7 +391,7 @@ function renderPanel() {
       return '<div class="card camp" data-act="abrir" data-c="' + c.id + '">' +
         '<div class="row"><div class="nom">' + esc(c.nombre) + '</div><div class="spacer"></div>' + (S.campanaActiva(c) ? '' : '<span class="chip st-completa">Entregada</span>') + '</div>' +
         '<div class="fechas">' + D.fechaLarga(c.inicio) + ' al ' + D.fechaLarga(c.fin) + (c.ekon ? ' · Ekon ' + esc(c.ekon) : '') + '</div>' +
-        '<div class="row" style="margin-top:10px"><div class="pct">' + pctTxt(s.pct) + '</div><div class="muted small">' + s.cuenta.completa + ' de ' + s.total + ' pantallas con testigo</div></div>' +
+        '<div class="row" style="margin-top:10px"><div class="pct" data-num="' + Math.round(s.pct * 100) + '" data-suf=" %">' + pctTxt(s.pct) + '</div><div class="muted small">' + s.cuenta.completa + ' de ' + s.total + ' pantallas con testigo</div></div>' +
         barra(s.pct) +
         '<div class="chips" style="margin-top:14px">' + ['revisar', 'sinfoto', 'regresar', 'nohay'].filter((e) => s.cuenta[e]).map((e) => chipEstado(e, s.cuenta[e])).join('') + '</div>' +
         (sp ? '<div class="aviso rosa small" style="margin:10px 0 0">Listo para ' + S.SHOTS[sp].label + '</div>' : '') +
@@ -261,10 +407,10 @@ function nombreFoto(f) { return f.name || 'foto'; }
 
 function renderCampana(id) {
   const c = campana(id);
-  if (!c) { $app.innerHTML = '<div class="card vacio">No encontré esa campaña. <a href="#/panel">Volver al panel</a></div>'; return; }
+  if (!c) { $app.innerHTML = '<div class="card vacio">No encontré esa campaña. <a href="' + L + '">Volver al panel</a></div>'; return; }
   const s = S.stats(c);
   const sp = S.shotPendiente(c);
-  let html = '<p class="small"><a href="#/panel">← Panel</a></p>' +
+  let html = '<p class="small"><a href="' + L + '">← Panel</a></p>' +
     '<div class="row"><div><h1>' + esc(c.nombre) + '</h1><p class="sub">' + D.fechaLarga(c.inicio) + ' al ' + D.fechaLarga(c.fin) +
     (c.ekon ? ' · Ekon ' + esc(c.ekon) : '') + ' · ' + esc(c.tipo || '') + ' · ' + esc(D.nombreMes(c.mes)) +
     (c.ultimaSync ? ' · revisado en Drive ' + fechaHora(c.ultimaSync) : '') + '</p></div><div class="spacer"></div>' +
@@ -276,9 +422,9 @@ function renderCampana(id) {
   html += '<div id="prog-camp" class="progreso"></div>';
 
   // Resumen y shots
-  html += '<div class="card"><div class="row"><div class="pct">' + pctTxt(s.pct) + '</div><div class="muted">' + s.cuenta.completa + ' de ' + s.total + ' pantallas con testigo aprobado</div></div>' + barra(s.pct) +
+  html += '<div class="card"><div class="row"><div class="pct" data-num="' + Math.round(s.pct * 100) + '" data-suf=" %">' + pctTxt(s.pct) + '</div><div class="muted">' + s.cuenta.completa + ' de ' + s.total + ' pantallas con testigo aprobado</div></div>' + barra(s.pct) +
     '<div class="chips" style="margin:16px 0 14px">' +
-    '<span class="chip filtro ' + (!st.filtroEstado ? 'on' : '') + '" data-act="filtro" data-e="" style="background:#fff;border-color:' + (!st.filtroEstado ? 'var(--marino)' : 'var(--borde)') + '">Todas · ' + s.total + '</span>' +
+    '<span class="chip filtro st-todas' + (!st.filtroEstado ? ' on' : '') + '" data-act="filtro" data-e="">Todas · ' + s.total + '</span>' +
     Object.keys(S.ESTADOS).map((e) => '<span class="chip filtro ' + S.ESTADOS[e].cls + (st.filtroEstado === e ? ' on' : '') + '" data-act="filtro" data-e="' + e + '">' + S.ESTADOS[e].label + ' · ' + s.cuenta[e] + '</span>').join('') +
     '</div><div class="shots">' + Object.keys(S.SHOTS).map((k) => {
       const hecho = c.shots && c.shots[k];
@@ -454,8 +600,8 @@ async function cargarCatalogo() {
 function renderNueva() {
   if (!st.admin) { $app.innerHTML = '<div class="card vacio">Solo ' + esc(CONFIG.ADMIN_EMAIL) + ' puede dar de alta campañas.</div>'; return; }
   const sset = st.data.settings;
-  if (!sset.rootFolderId) { $app.innerHTML = '<div class="card">Primero termina la <a href="#/config">configuración</a>.</div>'; return; }
-  let html = '<h1>Nueva campaña</h1><p class="sub">Sube el <b>desglose Excel</b> de SIGNAM (Campañas → Descargas → Descargar desglose Excel). Solo campañas de proveedor que estén en Seguimiento operativo.</p>';
+  if (!sset.rootFolderId) { $app.innerHTML = '<div class="card">Primero termina la <a href="' + L + '/config">configuración</a>.</div>'; return; }
+  let html = '<div class="sec-k">// testigos liverpool</div><h1>Nueva campaña</h1><p class="sub">Sube el <b>desglose Excel</b> de SIGNAM (Campañas → Descargas → Descargar desglose Excel). Solo campañas de proveedor que estén en Seguimiento operativo.</p>';
   html += '<div class="card"><input type="file" accept=".xlsx" data-act="desglose"></div>';
   const b = st.borrador;
   if (b && b.opciones) {
@@ -469,7 +615,7 @@ function renderNueva() {
     html += '<div class="card"><h2>' + esc(b.nombre) + '</h2><p class="sub">' + D.fechaLarga(b.inicio) + ' al ' + D.fechaLarga(b.fin) +
       (b.ekon ? ' · Ekon ' + esc(b.ekon) : '') + ' · ' + esc(b.tipo || 'sin tipo') + ' · ' + b.pantallas.length + ' pantallas en ' + tiendas + ' tiendas · se guarda en <b>' + esc(D.nombreMes(D.mesDe(b.inicio))) + '</b></p>';
     (b.avisos || []).forEach((a) => { html += '<div class="aviso warn">' + esc(a) + '</div>'; });
-    if (b.tipo && D.norm(b.tipo) !== 'PROVEEDOR') html += '<div class="aviso warn">Esta campaña es de tipo "' + esc(b.tipo) + '". Solo las de proveedor llevan testigos.</div>';
+    if (b.tipo && !D.norm(b.tipo).includes('PROVEEDOR')) html += '<div class="aviso warn">Esta campaña es de tipo "' + esc(b.tipo) + '". Solo las de proveedor llevan testigos.</div>';
     if (existe) html += '<div class="aviso err">Ya existe una campaña con este nombre y estas fechas. Si la vuelves a dar de alta, se usarán las mismas carpetas.</div>';
     if (sinCat) html += '<div class="aviso warn">' + sinCat + ' pantalla(s) tienen un soporte que no reconozco. Elige su base de la plantilla en la columna "Base".</div>';
     html += '<div class="aviso info">Revisa esta lista contra "Ver detalle" de SIGNAM. Puedes quitar pantallas o agregar las que falten.</div>';
@@ -562,7 +708,7 @@ async function crearCampana() {
     await guardar();
     st.borrador = null;
     toast('Listo: carpetas creadas para ' + c.nombre + '.');
-    location.hash = '#/c/' + c.id;
+    location.hash = L + '/c/' + c.id;
   });
 }
 
@@ -592,12 +738,12 @@ async function agregarPantallaACampana(c, nueva) {
 // ------------------------------------------------------------- configuración
 function renderConfig() {
   if (!st.admin) {
-    $app.innerHTML = '<div class="card"><h1>Configuración</h1><p>Inicia sesión como ' + esc(CONFIG.ADMIN_EMAIL) + ' para configurar.</p><button class="btn prim" data-act="entrar">Iniciar sesión con Google</button></div>';
+    $app.innerHTML = '<div class="card"><div class="sec-k">// testigos liverpool</div><h1>Configuración</h1><p>Inicia sesión como ' + esc(CONFIG.ADMIN_EMAIL) + ' para configurar.</p><button class="btn prim" data-act="entrar">Iniciar sesión con Google</button></div>';
     return;
   }
   const sset = (st.data && st.data.settings) || {};
   const paso = (n, ok, titulo, cuerpo) => '<div class="card"><div class="pasos"><div class="paso"><div class="num ' + (ok ? 'ok' : '') + '">' + (ok ? '✓' : n) + '</div><div style="flex:1"><h2>' + titulo + '</h2>' + cuerpo + '</div></div></div></div>';
-  let html = '<h1>Configuración</h1><p class="sub">Se hace una sola vez. Todo queda en tu Drive (' + esc(st.email) + ').</p>';
+  let html = '<div class="sec-k">// testigos liverpool</div><h1>Configuración</h1><p class="sub">Se hace una sola vez. Todo queda en tu Drive (' + esc(st.email) + ').</p>';
   html += paso(1, !!sset.rootFolderId, 'Carpetas del sistema',
     sset.rootFolderId
       ? '<p>Carpeta para operadores: <a target="_blank" rel="noopener" href="' + drive.folderUrl(sset.rootFolderId) + '">' + esc(CONFIG.ROOT_FOLDER_NAME) + '</a> (cualquiera con el link puede subir fotos).<br>' +
@@ -694,7 +840,7 @@ const TIPOS = {
 function renderRegistro() {
   const sel = st.filtroRegistro || '';
   const ev = st.data.registro.filter((e) => !sel || e.campana === sel).slice(0, 600);
-  let html = '<div class="row"><div><h1>Registro</h1><p class="sub">Todo lo que ha pasado: fotos que llegan o desaparecen de Drive, aprobaciones y shots.</p></div><div class="spacer"></div>' +
+  let html = '<div class="row"><div><div class="sec-k">// testigos liverpool</div><h1>Registro</h1><p class="sub">Todo lo que ha pasado: fotos que llegan o desaparecen de Drive, aprobaciones y shots.</p></div><div class="spacer"></div>' +
     '<select data-act="filtro-registro"><option value="">Todas las campañas</option>' + st.data.campanas.map((c) => '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '</select></div>';
   if (!ev.length) html += '<div class="card vacio">Sin movimientos todavía.</div>';
   else {
@@ -735,6 +881,9 @@ async function onClick(ev) {
   if (ev.target.id === 'modal') { cerrarModal(); return; }
   if (!el) return;
   const act = el.dataset.act;
+  if (act === 'menu-abrir') { abrirMenu(true); return; }
+  if (act === 'menu-cerrar') { abrirMenu(false); return; }
+  if (act === 'menu-ir') { abrirMenu(false); return; }
   if (['mes', 'filtro-registro', 'ag-tienda', 'buscar', 'desglose', 'plantilla', 'catalogo'].includes(act)) return;
   const c = el.dataset.c ? campana(el.dataset.c) : null;
   const p = c && el.dataset.p ? pantalla(c, el.dataset.p) : null;
@@ -749,9 +898,9 @@ async function onClick(ev) {
         auth.signOut(); st.admin = false; st.email = null; st.catalogo = null;
         st.data = null;
         if (st.dataFileId && CONFIG.API_KEY) await cargarPublico();
-        location.hash = '#/panel'; render();
+        location.hash = '#/'; render();
         break;
-      case 'abrir': location.hash = '#/c/' + el.dataset.c; break;
+      case 'abrir': location.hash = L + '/c/' + el.dataset.c; break;
       case 'cerrar': cerrarModal(); break;
       case 'filtro': st.filtroEstado = el.dataset.e || null; render(); break;
       case 'sync': await sincronizar(c); break;

@@ -1,4 +1,4 @@
-# Puesta en marcha — Testigos Liverpool
+# Puesta en marcha — FISGÓN (módulo Testigos Liverpool)
 
 Todo se hace con **armandobollasism@gmail.com**. Son cuatro partes. La primera vez toma unos 30–40 minutos.
 
@@ -8,12 +8,12 @@ Todo se hace con **armandobollasism@gmail.com**. Son cuatro partes. La primera v
 
 1. Entra a **github.com** → **Sign up** y crea la cuenta con `armandobollasism@gmail.com`.
    El nombre de usuario que elijas formará parte del link. Por ejemplo, con el usuario `armandobollas` el link será
-   `https://armandobollas.github.io/testigos-liverpool/`.
+   `https://armandoism.github.io/fisgon/`.
 2. Arriba a la derecha: **+** → **New repository**.
-   - Repository name: `testigos-liverpool`
+   - Repository name: `fisgon`
    - Visibilidad: **Public**. El repositorio solo lleva código: las tiendas, las fotos y el seguimiento viven en tu Drive.
    - Da clic en **Create repository**.
-3. En el repositorio vacío, da clic en **uploading an existing file**. Arrastra **todo el contenido** de la carpeta `testigos-liverpool` (index.html, css, js, docs, README.md y .nojekyll) y da clic en **Commit changes**.
+3. En el repositorio vacío, da clic en **uploading an existing file**. Arrastra **todo el contenido** de la carpeta del proyecto (index.html, css, js, docs, README.md y .nojekyll) y da clic en **Commit changes**.
    > Si `.nojekyll` no aparece al arrastrar (Windows lo oculta), créalo con **Add file → Create new file**, nombre `.nojekyll`, vacío, y da clic en **Commit**.
 4. **Settings** → **Pages** → en *Build and deployment* elige **Deploy from a branch**, rama **main**, carpeta **/ (root)** → **Save**.
    En 1–2 minutos aparece el link de tu página. Cópialo: lo necesitas en la Parte 2.
@@ -29,7 +29,7 @@ Todo se hace con **armandobollasism@gmail.com**. Son cuatro partes. La primera v
    - **Data Access / Acceso a datos** → **Agregar o quitar permisos** → marca `https://www.googleapis.com/auth/drive` (o pégalo en "Agregar permisos manualmente") → **Actualizar** → **Guardar**.
 5. **Clients / Clientes** → **Crear cliente**:
    - Tipo de aplicación: **Aplicación web**. Nombre: `Testigos web`.
-   - **Orígenes autorizados de JavaScript:** agrega `https://TU-USUARIO.github.io`, solo el dominio, sin `/testigos-liverpool`.
+   - **Orígenes autorizados de JavaScript:** agrega `https://TU-USUARIO.github.io`, solo el dominio, sin `/fisgon`.
    - **Crear** y copia el **ID de cliente** (termina en `.apps.googleusercontent.com`).
 6. **APIs y servicios → Credenciales** → **Crear credenciales → Clave de API**. Cópiala y luego da clic en **Editar clave**:
    - **Restricciones de aplicaciones:** *Sitios web* → agrega `https://TU-USUARIO.github.io/*`.
@@ -86,3 +86,10 @@ Todo se hace con **armandobollasism@gmail.com**. Son cuatro partes. La primera v
 - **Mover fotos:** a veces Drive no deja mover una foto que subió otra persona. En ese caso, ábrela en Drive y arrástrala a su carpeta.
 - **Nombres de carpetas:** `2026-12 Diciembre / OREO (08-12 al 28-12) / 072 L PUEBLA ANGELOPOLIS / VIDEO WALL CRIUS · HAUS`. El nombre de la pantalla solo aparece cuando la tienda tiene más de una pantalla del mismo soporte, y sale del "Nombre en plataforma" de SIGNAM.
 - **Si cambias la plantilla**, súbela de nuevo en Configuración. Cada base debe seguir diciendo `CAMPAÑA`, `TIENDA NO.` y el nombre de su categoría (Videowall, Megamupi Digital, Banner Digital, Espectacular In-Store, Espectacular Out-Store).
+
+
+## Navegación de FISGÓN
+
+- **Inicio** (`#/`): tarjetas de módulos. Testigos Liverpool muestra campañas activas, avance general y shots por enviar.
+- **Menú ☰** (arriba a la izquierda): Inicio · Testigos Liverpool (Panel, Nueva campaña, Registro, Configuración) · Próximamente.
+- Los links viejos (`#/c/…`, `#/panel`) siguen funcionando y llevan al módulo de Liverpool.

@@ -1,0 +1,19 @@
+# Archivos de la empresa: nunca al repositorio público
+*.xlsx
+*.xls
+*.pptx
+*.ppt
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.zip
+
+# Configuración local de Claude Code
+.claude/settings.local.json
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

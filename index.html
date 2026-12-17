@@ -4,19 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Testigos Liverpool</title>
+  <meta name="theme-color" content="#060a14">
+  <title>FISGÓN</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a14'/%3E%3Cpath d='M8 32C18 17 46 17 56 32C46 47 18 47 8 32Z' fill='none' stroke='%2322d3ee' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%2322d3ee' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%2322d3ee'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/vendor/jszip.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <div class="fondo" aria-hidden="true"><div class="rejilla"></div><div class="halo"></div><div class="escaneo"></div></div>
+
   <header class="topbar">
-    <div class="brand">Testigos Liverpool <small>In-Store Media</small></div>
-    <nav id="nav"></nav>
+    <button class="icon-btn hamb" data-act="menu-abrir" aria-label="Abrir menú">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <a href="#/" class="marca" aria-label="FISGÓN, inicio">
+      <svg class="ojo" viewBox="0 0 64 64" aria-hidden="true">
+        <path class="ojo-borde" d="M4 32C16 14 48 14 60 32C48 50 16 50 4 32Z"/>
+        <g class="ojo-iris"><circle class="ojo-anillo" cx="32" cy="32" r="10"/><circle class="ojo-pupila" cx="32" cy="32" r="4"/></g>
+        <path class="ojo-marca" d="M32 5v6M32 53v6M6 32H1M63 32h-5"/>
+      </svg>
+      <span>FISGÓN</span>
+    </a>
+    <div id="migas" class="migas"></div>
     <div id="session"></div>
   </header>
-  <main id="app"><div class="vacio">Cargando…</div></main>
+
+  <aside id="menu" class="menu" aria-hidden="true" aria-label="Menú"></aside>
+  <div class="velo" data-act="menu-cerrar"></div>
+
+  <main id="app"><div class="cargador"><span>Cargando…</span></div></main>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="modal" hidden></div>
 </body>
